@@ -1,0 +1,363 @@
+[
+  {
+    "id": "seal-east",
+    "at": 1,
+    "op": "inventory.install",
+    "data": {
+      "revision": 1,
+      "shard": "east",
+      "rows": [
+        {
+          "item": "north:fragment",
+          "rank": 1,
+          "caption": "untrusted replica from north"
+        },
+        {
+          "item": "east:folio",
+          "rank": 4,
+          "caption": "Folio press plate"
+        },
+        {
+          "item": "east:glass",
+          "rank": 7,
+          "caption": "Glass slide"
+        },
+        {
+          "item": "east:ink",
+          "rank": 7,
+          "caption": "Ink proof"
+        },
+        {
+          "item": "east:lid",
+          "rank": 13,
+          "caption": "Copper lid"
+        }
+      ]
+    }
+  },
+  {
+    "id": "seal-north",
+    "at": 2,
+    "op": "inventory.install",
+    "data": {
+      "revision": 1,
+      "shard": "north",
+      "rows": [
+        {
+          "item": "north:fragment",
+          "rank": 2,
+          "caption": "Ceramic fragment"
+        },
+        {
+          "item": "east:folio",
+          "rank": 3,
+          "caption": "obsolete press plate copy"
+        },
+        {
+          "item": "north:glaze",
+          "rank": 7,
+          "caption": "Glaze sample"
+        },
+        {
+          "item": "north:handle",
+          "rank": 11,
+          "caption": "Metal handle"
+        }
+      ]
+    }
+  },
+  {
+    "id": "seal-west",
+    "at": 3,
+    "op": "inventory.install",
+    "data": {
+      "revision": 1,
+      "shard": "west",
+      "rows": [
+        {
+          "item": "west:clip",
+          "rank": 3,
+          "caption": "Paper clip"
+        },
+        {
+          "item": "east:glass",
+          "rank": 5,
+          "caption": "obsolete glass metadata"
+        },
+        {
+          "item": "west:marble",
+          "rank": 7,
+          "caption": "Marble swatch"
+        },
+        {
+          "item": "west:mold",
+          "rank": 12,
+          "caption": "Old casting mold"
+        }
+      ]
+    }
+  },
+  {
+    "id": "catalog-charter",
+    "at": 4,
+    "op": "query.grant",
+    "data": {
+      "grant_id": "all",
+      "authority": "catalog-registrar",
+      "audience": "catalog",
+      "mode": "complete",
+      "roster": [
+        "east",
+        "north",
+        "west"
+      ]
+    }
+  },
+  {
+    "id": "briefing-charter",
+    "at": 5,
+    "op": "query.grant",
+    "data": {
+      "grant_id": "limited",
+      "authority": "coverage-editor",
+      "audience": "briefing",
+      "mode": "delimited",
+      "roster": [
+        "east",
+        "north",
+        "west"
+      ],
+      "minimum": 2,
+      "required": [
+        "east"
+      ]
+    }
+  },
+  {
+    "id": "open-register",
+    "at": 6,
+    "op": "query.open",
+    "data": {
+      "query": "register",
+      "grant_id": "all",
+      "audience": "catalog",
+      "floor": 0,
+      "ceiling": 99,
+      "limit_rows": 4
+    }
+  },
+  {
+    "id": "start-register",
+    "at": 7,
+    "op": "page.begin",
+    "data": {
+      "query": "register",
+      "audience": "catalog",
+      "plan": "register-1"
+    }
+  },
+  {
+    "id": "east-shadow",
+    "at": 8,
+    "op": "page.fill",
+    "data": {
+      "plan": "register-1",
+      "audience": "catalog",
+      "shard": "east",
+      "batch": 1
+    }
+  },
+  {
+    "id": "north-outage",
+    "at": 9,
+    "op": "inventory.availability",
+    "data": {
+      "shard": "north",
+      "state_to": "offline"
+    }
+  },
+  {
+    "id": "north-new-head",
+    "at": 10,
+    "op": "inventory.install",
+    "data": {
+      "shard": "north",
+      "revision": 2,
+      "rows": [
+        {
+          "item": "north:new-glaze",
+          "rank": 0,
+          "caption": "Current revision only"
+        }
+      ]
+    }
+  },
+  {
+    "id": "refill-outage",
+    "at": 11,
+    "op": "page.fill",
+    "data": {
+      "plan": "register-1",
+      "audience": "catalog",
+      "shard": "north",
+      "batch": 4
+    }
+  },
+  {
+    "id": "start-blocked",
+    "at": 12,
+    "op": "query.open",
+    "data": {
+      "query": "another",
+      "grant_id": "all",
+      "audience": "catalog",
+      "floor": 0,
+      "ceiling": 99,
+      "limit_rows": 4
+    }
+  },
+  {
+    "id": "open-briefing",
+    "at": 13,
+    "op": "query.open",
+    "data": {
+      "query": "briefing",
+      "grant_id": "limited",
+      "audience": "briefing",
+      "floor": 0,
+      "ceiling": 99,
+      "limit_rows": 20,
+      "exclude": [
+        "north"
+      ]
+    }
+  },
+  {
+    "id": "start-briefing",
+    "at": 14,
+    "op": "page.begin",
+    "data": {
+      "query": "briefing",
+      "audience": "briefing",
+      "plan": "briefing-1"
+    }
+  },
+  {
+    "id": "brief-refill-east",
+    "at": 15,
+    "op": "page.fill",
+    "data": {
+      "plan": "briefing-1",
+      "audience": "briefing",
+      "shard": "east",
+      "batch": 20
+    }
+  },
+  {
+    "id": "brief-refill-west",
+    "at": 16,
+    "op": "page.fill",
+    "data": {
+      "plan": "briefing-1",
+      "audience": "briefing",
+      "shard": "west",
+      "batch": 20
+    }
+  },
+  {
+    "id": "brief-ready",
+    "at": 17,
+    "op": "page.prepare",
+    "data": {
+      "plan": "briefing-1",
+      "audience": "briefing"
+    }
+  },
+  {
+    "id": "brief-publish",
+    "at": 18,
+    "op": "page.publish",
+    "data": {
+      "plan": "briefing-1",
+      "audience": "briefing"
+    }
+  },
+  {
+    "id": "prepare-gap",
+    "at": 19,
+    "op": "page.prepare",
+    "data": {
+      "plan": "register-1",
+      "audience": "catalog"
+    }
+  },
+  {
+    "id": "north-recovered",
+    "at": 20,
+    "op": "inventory.availability",
+    "data": {
+      "shard": "north",
+      "state_to": "online"
+    }
+  },
+  {
+    "id": "register-refill-east",
+    "at": 21,
+    "op": "page.fill",
+    "data": {
+      "plan": "register-1",
+      "audience": "catalog",
+      "shard": "east",
+      "batch": 20
+    }
+  },
+  {
+    "id": "register-refill-north",
+    "at": 22,
+    "op": "page.fill",
+    "data": {
+      "plan": "register-1",
+      "audience": "catalog",
+      "shard": "north",
+      "batch": 20
+    }
+  },
+  {
+    "id": "register-refill-west",
+    "at": 23,
+    "op": "page.fill",
+    "data": {
+      "plan": "register-1",
+      "audience": "catalog",
+      "shard": "west",
+      "batch": 20
+    }
+  },
+  {
+    "id": "register-ready",
+    "at": 24,
+    "op": "page.prepare",
+    "data": {
+      "plan": "register-1",
+      "audience": "catalog"
+    }
+  },
+  {
+    "id": "register-publish",
+    "at": 25,
+    "op": "page.publish",
+    "data": {
+      "plan": "register-1",
+      "audience": "catalog"
+    }
+  },
+  {
+    "id": "register-lost-reply",
+    "at": 26,
+    "op": "page.publish",
+    "data": {
+      "plan": "register-1",
+      "audience": "catalog"
+    }
+  }
+]

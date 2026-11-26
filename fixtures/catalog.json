@@ -1,0 +1,30 @@
+[
+  {
+    "shard": "east",
+    "rows": [
+      {"item": "north:fragment", "rank": 1, "caption": "untrusted replica from north"},
+      {"item": "east:folio", "rank": 4, "caption": "Folio press plate"},
+      {"item": "east:glass", "rank": 7, "caption": "Glass slide"},
+      {"item": "east:ink", "rank": 7, "caption": "Ink proof"},
+      {"item": "east:lid", "rank": 13, "caption": "Copper lid"}
+    ]
+  },
+  {
+    "shard": "north",
+    "rows": [
+      {"item": "north:fragment", "rank": 2, "caption": "Ceramic fragment"},
+      {"item": "east:folio", "rank": 3, "caption": "obsolete press plate copy"},
+      {"item": "north:glaze", "rank": 7, "caption": "Glaze sample"},
+      {"item": "north:handle", "rank": 11, "caption": "Metal handle"}
+    ]
+  },
+  {
+    "shard": "west",
+    "rows": [
+      {"item": "west:clip", "rank": 3, "caption": "Paper clip"},
+      {"item": "east:glass", "rank": 5, "caption": "obsolete glass metadata"},
+      {"item": "west:marble", "rank": 7, "caption": "Marble swatch"},
+      {"item": "west:mold", "rank": 12, "caption": "Old casting mold"}
+    ]
+  }
+]
