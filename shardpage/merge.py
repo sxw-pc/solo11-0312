@@ -3,7 +3,7 @@
 from heapq import merge
 from itertools import islice
 
-from . import contract, inventory
+from . import contract, inventory, switch
 from .store import all_rows, encode, integer, one, result, token
 
 
@@ -29,18 +29,19 @@ def fill(db, at, plan, audience, shard, batch):
         return result('page_access_denied', plan=plan)
     if work['state'] != 'filling':
         return result('refill_closed', state=work['state'])
-    progress = one(db, '''SELECT p.*,q.revision FROM scan_progress p JOIN query_pins q
-                        ON p.shard=q.shard WHERE p.plan=? AND p.shard=? AND q.query=?''',
-                   (plan, shard, work['query']))
+    progress = one(db, 'SELECT * FROM scan_progress WHERE plan=? AND shard=?', (plan, shard))
     if progress is None:
+        return result('shard_outside_query', shard=shard)
+    revision = switch.pin_map(db, work['query']).get(shard)
+    if revision is None:
         return result('shard_outside_query', shard=shard)
     before = buffered_count(db, plan, shard)
     target = snapshot['limit_rows'] + 1
     if progress['exhausted'] or before >= target:
         return result('refill_satisfied', shard=shard, buffered=before, exhausted=bool(progress['exhausted']))
     if not inventory.state(db, shard)['online']:
-        return result('refill_waiting', shard=shard, revision=progress['revision'], buffered=before)
-    rows = inventory.read_window(db, shard, progress['revision'], snapshot['floor'], snapshot['ceiling'],
+        return result('refill_waiting', shard=shard, revision=revision, buffered=before)
+    rows = inventory.read_window(db, shard, revision, snapshot['floor'], snapshot['ceiling'],
                                  (progress['after_rank'], progress['after_item']), batch + 1)
     after = (progress['after_rank'], progress['after_item'])
     accepted, shadows, consumed = 0, 0, 0
@@ -60,7 +61,7 @@ def fill(db, at, plan, audience, shard, batch):
     db.execute('''UPDATE scan_progress SET after_rank=?,after_item=?,exhausted=?
                   WHERE plan=? AND shard=?''', (*after, int(exhausted), plan, shard))
     complete = exhausted or before + accepted >= target
-    return result('refill_satisfied' if complete else 'refill_more', shard=shard, revision=progress['revision'],
+    return result('refill_satisfied' if complete else 'refill_more', shard=shard, revision=revision,
                   buffered=before + accepted, skipped_shadows=shadows, exhausted=exhausted)
 
 

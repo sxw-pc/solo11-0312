@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from . import contract, inventory, merge, pages
+from . import contract, inventory, merge, pages, switch
 from .store import Store
 
 
@@ -11,6 +11,7 @@ STORE = Store(Path(__file__).with_name('schema.sql').read_text(encoding='utf-8-s
     'inventory.availability': inventory.availability,
     'query.grant': contract.grant,
     'query.open': contract.open_query,
+    'query.switch': switch.switch,
     'page.begin': pages.begin,
     'page.fill': merge.fill,
     'page.prepare': merge.prepare,

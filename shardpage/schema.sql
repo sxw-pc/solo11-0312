@@ -48,6 +48,22 @@ CREATE TABLE IF NOT EXISTS query_pins (
     PRIMARY KEY(query, shard),
     FOREIGN KEY(shard,revision) REFERENCES shard_revisions(shard, revision)
 );
+CREATE TABLE IF NOT EXISTS query_switches (
+    query TEXT PRIMARY KEY REFERENCES query_snapshots(query),
+    kept_ordinal INTEGER NOT NULL,
+    boundary_rank INTEGER,
+    boundary_item TEXT,
+    cursor TEXT UNIQUE,
+    fingerprint TEXT NOT NULL,
+    switched_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS switch_pins (
+    query TEXT NOT NULL REFERENCES query_switches(query),
+    shard TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    PRIMARY KEY(query, shard),
+    FOREIGN KEY(shard,revision) REFERENCES shard_revisions(shard, revision)
+);
 
 CREATE TABLE IF NOT EXISTS page_work (
     plan TEXT PRIMARY KEY,
@@ -57,7 +73,8 @@ CREATE TABLE IF NOT EXISTS page_work (
     base_item TEXT,
     state TEXT NOT NULL CHECK(state IN ('filling','prepared','published','abandoned')),
     prepared_rows TEXT,
-    has_more INTEGER CHECK(has_more IN (0,1))
+    has_more INTEGER CHECK(has_more IN (0,1)),
+    generation INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS scan_progress (
     plan TEXT NOT NULL REFERENCES page_work(plan),
@@ -86,5 +103,8 @@ CREATE TABLE IF NOT EXISTS published_pages (
     cursor TEXT UNIQUE,
     receipt TEXT NOT NULL UNIQUE,
     published_at INTEGER NOT NULL,
-    PRIMARY KEY(query,ordinal)
+    generation INTEGER NOT NULL DEFAULT 0,
+    coverage TEXT NOT NULL DEFAULT '[]',
+    excluded TEXT NOT NULL DEFAULT '[]',
+    PRIMARY KEY(query,ordinal,generation)
 );

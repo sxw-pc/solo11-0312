@@ -34,6 +34,20 @@ Rows have `item` (`owner:identity`), integer `rank`, and nonempty `caption`. A s
 
 A delimited opening names absent optional shards. Coverage must meet its minimum and include all mandatory shards. A healthy shard cannot be excluded through this command. A late recovery cannot expand an open snapshot. Complete contracts fix coverage to their entire roster. The mode, covered shards, omitted shards, and pins are persisted. Identities and grants are simulator inputs; command access uses the audience assigned to the grant.
 
+## Briefing switch after shard recovery
+
+| Operation | Fields | Decision |
+|---|---|---|
+| `query switch` | `query`, `audience` | Re-attach every roster shard, lock the current head revision of each, re-adjudicate the published prefix, and reissue the continuation cursor. |
+
+A delimited briefing whose excluded shard has recovered can be switched exactly once by its original audience; complete contracts and other readers are refused. The switch locks the current head revision of **every** shard on the grant roster at that instant. Later sealed revisions, including an empty revision that becomes a shard head, never enter refill for this query: subsequent `page fill` always reads the locked revisions.
+
+The prefix ruling compares each old published page, in its original order, against the global authoritative sequence rebuilt from the locked revisions and re-chunked at the same page size. A page is kept only when its row count, row order, and every row's item, rank, and caption all match; the first differing page ends the retained prefix. Shadow rows never become candidates. Three effects commit together: the prefix ruling, a replacement cursor issued from the retained boundary (distinct from every old cursor), and the loss of publication eligibility for every unpublished plan of the old generation. If no page can be kept, replacement restarts at page 1; if the retained prefix already exhausts the new sequence, no cursor is issued and the query is closed. Even if an active ordinal returns to an old base ordinal, an old plan never regains eligibility.
+
+Already published pages keep their original receipts. A later `page publish` against an old published plan still recovers its original rows, coverage, and receipt, but the recovered old cursor cannot advance the switched query: only the replacement cursor opens new work, which carries generation 1 and the full roster coverage. Refused switch attempts (`switch_waiting`, `switch_denied`, access failures) change no business state and are journaled like any other domain decision.
+
+**Evidence boundary.** The prefix ruling re-reads each roster shard online at its current head. If any roster shard is unavailable, the switch returns `switch_waiting` naming the shards; prepared old plans remain publishable on their original pins while waiting, and the switch is retried once the shard is readable. Evidence gaps or revision mismatches can only produce a wait, never a partial lock. An implementation that can reconstruct an offline shard's full authoritative sequence over the comparison interval from committed same-revision material may switch immediately instead; this build uses the conservative online-reread boundary, which both deliveries permit.
+
 ## Page refill, merge, and publication
 
 | Operation | Fields | Decision |
@@ -58,4 +72,4 @@ python -B -m shardpage --db recovered.sqlite audit
 
 Save `export` stdout as UTF-8 `originals.json`. It contains only the original operation envelopes, including refused business operations. Each transaction commits the domain writes, decision JSON, and command hash chain together. Audit opens the original read-only, independently reruns commands into a new SQLite database in memory, compares every recomputed decision and every materialized business table, and returns JSON `verified` with typed `differences`. A mismatch exits 1. The chain detects accidental edits to commands that produce the same business state. It is not a signature or outside retention service. Rebuilding a new file from known-good original inputs recovers business state without copying materialized rows or logged outcomes.
 
-See `inventory.py` for revision intake, `contract.py` for grant and pinning, `merge.py` for filling and selection, and `pages.py` for continuation and publication. The workbench models one ascending rank ordering and one scope per query, with explicit availability input. It models neither shard relocation nor production credential issuance.
+See `inventory.py` for revision intake, `contract.py` for grant and pinning, `switch.py` for roster re-locking and prefix adjudication, `merge.py` for filling and selection, and `pages.py` for continuation and publication. The workbench models one ascending rank ordering and one scope per query, with explicit availability input. It models neither shard relocation nor production credential issuance.
